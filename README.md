@@ -2,6 +2,8 @@
 
 Asistente conversacional que responde preguntas sobre el Código Nacional de Tránsito de Colombia (Ley 769 de 2002) y muestra los artículos consultados.
 
+> 🚧 En desarrollo
+
 Proyecto iniciado el 11 de septiembre de 2025.
 
 ## Funciones
@@ -26,6 +28,7 @@ React · TypeScript · Hono · Cloudflare Workers · PostgreSQL (Neon) · Gemini
 ## Preparar los datos
 
 ```bash
+cd chatbot-transito
 npm install
 npm run limpiar-ley
 ```
