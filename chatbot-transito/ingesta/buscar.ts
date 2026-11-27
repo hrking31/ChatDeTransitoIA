@@ -63,7 +63,7 @@ const { articulos } = JSON.parse(
   readFileSync(new URL("../datos/ley769.json", import.meta.url), "utf8"),
 ) as { articulos: Articulo[] };
 
-if (/^(\d+(-\d+)?a?|transitorio)$/i.test(consulta)) {
+if (/^(\d+(-\d+)?a?|transitorio(-\d+)?)$/i.test(consulta)) {
   const articulo = articulos.find((a) => a.numero.toLowerCase() === consulta.toLowerCase());
   if (!articulo) {
     console.log(`No encontré el artículo ${consulta}.`);

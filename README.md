@@ -27,11 +27,15 @@ React · TypeScript · Hono · Cloudflare Workers · PostgreSQL (Neon) · Gemini
 
 ## Preparar los datos
 
+> **Nota:** la fuente cambió de PDF a la web, para facilitar el trabajo y contar con información más actualizada.
+
 ```bash
 cd chatbot-transito
 npm install
-npm run limpiar-ley
+npm run extraer-ley
 ```
+
+El texto de la ley se obtiene de la [Secretaría del Senado](http://www.secretariasenado.gov.co/senado/basedoc/ley_0769_2002.html). Se guarda solo el articulado, sin las notas editoriales de la compilación.
 
 > La información es orientativa y no reemplaza la consulta de la norma oficial.
 
