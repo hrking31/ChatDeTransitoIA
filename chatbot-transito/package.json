@@ -5,11 +5,17 @@
   "description": "Chat sobre el Código Nacional de Tránsito de Colombia (Ley 769 de 2002). Demo en desarrollo.",
   "type": "module",
   "scripts": {
-    "limpiar-ley": "node --experimental-strip-types ingesta/limpiar-ley.ts"
+    "limpiar-ley": "node --experimental-strip-types ingesta/limpiar-ley.ts",
+    "buscar": "node --experimental-strip-types --disable-warning=ExperimentalWarning ingesta/buscar.ts",
+    "revisar-tipos": "tsc"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
     "pdf-parse": "^1.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^7.0.2"
   }
 }

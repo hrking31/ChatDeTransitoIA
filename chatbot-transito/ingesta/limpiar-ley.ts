@@ -56,7 +56,9 @@ function separarArticulos(textoPdf: string): Articulo[] {
     .filter((l) => l && !ENCABEZADO_PAGINA.some((patron) => patron.test(l)));
 
   const articulos: Articulo[] = [];
-  let actual: { numero: string; capitulo: string | null; lineas: string[]; motivos: string[] } | null = null;
+  type Borrador = { numero: string; capitulo: string | null; lineas: string[]; motivos: string[] };
+  // Con "as", TypeScript no da por hecho que sigue en null cuando cerrar() lo modifica.
+  let actual = null as Borrador | null;
   let capitulo: string[] = [];
   let enCapitulo = false;
   let omitiendo = false;
