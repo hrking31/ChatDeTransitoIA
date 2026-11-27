@@ -7,6 +7,8 @@
   "scripts": {
     "extraer-ley": "node --experimental-strip-types --disable-warning=ExperimentalWarning ingesta/extraer-senado.ts",
     "buscar": "node --experimental-strip-types --disable-warning=ExperimentalWarning ingesta/buscar.ts",
+    "cargar-ley": "node --env-file=.env --experimental-strip-types --disable-warning=ExperimentalWarning ingesta/cargar-ley.ts",
+    "crear-vectores": "node --env-file=.env --experimental-strip-types --disable-warning=ExperimentalWarning ingesta/crear-vectores.ts",
     "revisar-tipos": "tsc"
   },
   "author": "",
@@ -14,5 +16,9 @@
   "devDependencies": {
     "@types/node": "^22.20.7",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@google/genai": "^3.6.1",
+    "@neondatabase/serverless": "^1.2.2"
   }
 }

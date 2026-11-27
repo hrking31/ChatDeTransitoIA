@@ -24,6 +24,9 @@ interface Articulo {
 // Anclas de la página que inician un artículo, un título o un capítulo.
 const MARCA_CONOCIDA = /^(\d+[A-Z]?(-\d+)?$|Transitorio|CAP|T(I|Í|&Iacute;)TULO|A-)/i;
 
+// Así empiezan los textos que van entre artículos.
+const ROTULO_DE_CAPITULO = /^(CAP[IÍ]TULO|T[IÍ]TULO|NORMAS)/;
+
 // Diferencias entre fuentes que hay que confirmar a mano.
 const REVISION_MANUAL: Record<string, string> = {
   "98": "Su parágrafo 1 fue declarado inexequible con efectos diferidos: confirmar desde cuándo.",
@@ -123,7 +126,12 @@ function separarArticulos(paginas: string[]): Articulo[] {
     const partes: { marca: string; html: string }[] = [];
     for (const trozo of limpiarHtml(html).split(/(?=<a\s[^>]*name=")/i)) {
       const marca = trozo.match(/^<a\s[^>]*name="([^"]+)"/i)?.[1];
-      if (marca && MARCA_CONOCIDA.test(marca)) partes.push({ marca, html: trozo });
+      // La página tiene marcas de título mal puestas en medio de un artículo
+      // (pasa en el 52): si lo que sigue es un parágrafo, no es un título.
+      const sigueElArticulo =
+        partes.length > 0 && /^\s*PARÁGRAFO/.test(separarAnotaciones(aTexto(trozo)).limpio);
+
+      if (marca && MARCA_CONOCIDA.test(marca) && !sigueElArticulo) partes.push({ marca, html: trozo });
       // Un ancla de otro tipo no inicia artículo: su texto sigue en el anterior.
       else if (partes.length) partes[partes.length - 1].html += trozo;
     }
@@ -136,7 +144,12 @@ function separarArticulos(paginas: string[]): Articulo[] {
       const esArticulo = /^\d+[A-Z]?(-\d+)?$/.test(marca);
       const esTransitorio = /^Transitorio/i.test(marca);
       if (!esArticulo && !esTransitorio) {
-        capitulo = limpio.replace(/\n/g, " ") || capitulo;
+        const rotulo = limpio.replace(/\n/g, " ");
+        // Cualquier otra cosa sería texto de la ley que se perdería sin aviso.
+        if (rotulo && (!ROTULO_DE_CAPITULO.test(rotulo) || rotulo.length > 200)) {
+          throw new Error(`Texto sin asignar a un artículo (marca "${marca}"): ${rotulo.slice(0, 120)}`);
+        }
+        capitulo = rotulo || capitulo;
         continue;
       }
 
