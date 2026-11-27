@@ -1,0 +1,15 @@
+{
+  "name": "chatbot-transito",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chat sobre el Código Nacional de Tránsito de Colombia (Ley 769 de 2002). Demo en desarrollo.",
+  "type": "module",
+  "scripts": {
+    "limpiar-ley": "node --experimental-strip-types ingesta/limpiar-ley.ts"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "pdf-parse": "^1.1.1"
+  }
+}
