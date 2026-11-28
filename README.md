@@ -2,7 +2,9 @@
   <img src="chatbot-transito/frontend/public/icono.svg" alt="Ícono de un semáforo" width="96">
 </p>
 
-<h1 align="center">Chat de Tránsito</h1>
+<h1 align="center">Chat de Tránsito IA</h1>
+
+<p align="center">Tu asistente inteligente de tránsito</p>
 
 <p align="center">
   <a href="https://chat-transito.web.app"><strong>Probar la demo →</strong></a>

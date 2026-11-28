@@ -1,17 +1,17 @@
 // INSTALAR COMO APLICACIÓN
 //
-// Para qué sirve: saber si se puede ofrecer la instalación y hacerla.
+// Para qué sirve: saber si la app ya está instalada y si se puede instalar.
 //
 // Qué hace:
 //   - En Android y computador (Chrome, Edge) el navegador avisa que se puede
-//     instalar; entonces se muestra el botón.
-//   - En iPhone y iPad no existe ese aviso: se explica cómo hacerlo a mano.
-//   - Una vez instalada, deja de ofrecerlo.
-// Lo usa:  App.tsx
+//     instalar; entonces entrega la función instalar.
+//   - En iPhone y iPad no existe ese aviso: la pantalla explica cómo hacerlo.
+//   - Marca la app como instalada cuando el navegador lo confirma.
+// Lo usan:  App.tsx y PestanaInstalar.tsx
 //
-// Ojo: el aviso del navegador sirve una sola vez; si la persona cancela, el botón
-// vuelve cuando el navegador avise de nuevo. En iPhone no se puede saber desde
-// Safari si ya está instalada.
+// Ojo: el aviso del navegador sirve una sola vez; si la persona cancela, instalar
+// queda vacío hasta que el navegador avise de nuevo y se explican los pasos a
+// mano. Desde el navegador no siempre se puede saber si ya está instalada.
 import { useEffect, useState } from "react";
 
 interface AvisoDeInstalacion extends Event {
@@ -24,7 +24,14 @@ function abiertaComoAplicacion(): boolean {
   return enApple || matchMedia("(display-mode: standalone)").matches;
 }
 
-export function useInstalacion() {
+export interface Instalacion {
+  instalada: boolean;
+  esAppleMovil: boolean;
+  /** null si el navegador no permite instalar con un botón. */
+  instalar: (() => void) | null;
+}
+
+export function useInstalacion(): Instalacion {
   const [aviso, setAviso] = useState<AvisoDeInstalacion | null>(null);
   const [instalada, setInstalada] = useState(abiertaComoAplicacion);
 
@@ -48,6 +55,8 @@ export function useInstalacion() {
   const esAppleMovil = /iphone|ipad|ipod/i.test(navigator.userAgent);
 
   return {
+    instalada,
+    esAppleMovil,
     instalar:
       aviso && !instalada
         ? () => {
@@ -55,6 +64,5 @@ export function useInstalacion() {
             setAviso(null);
           }
         : null,
-    explicarEnApple: esAppleMovil && !instalada,
   };
 }

@@ -23,7 +23,7 @@
 import { neon } from "@neondatabase/serverless";
 import servidor, { type Entorno } from "../servidor/index.ts";
 import { reintentar } from "../servidor/agente/reintentar.ts";
-import { LIMITES, pedirTurno, prepararLimite } from "../servidor/limite.ts";
+import { LIMITES, pedirTurno, PREFIJO_DE_VOZ, prepararLimite } from "../servidor/limite.ts";
 import { ocultarDatos } from "../servidor/privacidad.ts";
 
 const ORIGEN = "http://localhost:5173";
@@ -131,6 +131,19 @@ comprobar(
   `pasaron ${permitidos}`,
 );
 console.log(`Aviso que vería: ${turnos.find((aviso) => aviso !== null)}`);
+
+// Los audios usan los mismos límites, contados aparte.
+const hablante = `${PREFIJO_DE_VOZ}${visitante}`;
+const audios = await Promise.all(
+  Array.from({ length: LIMITES.porPersonaMinuto + 3 }, () => pedirTurno(sql, hablante)),
+);
+await sql`DELETE FROM visitas WHERE visitante = ${hablante}`;
+const aceptados = audios.filter((aviso) => aviso === null).length;
+comprobar(
+  `De ${audios.length} audios a la vez pasan ${LIMITES.porPersonaMinuto}`,
+  aceptados === LIMITES.porPersonaMinuto,
+  `pasaron ${aceptados}`,
+);
 
 const pregunta = process.argv.slice(2).join(" ").trim() || "¿Cuánto vale pasarse un semáforo en rojo?";
 console.log(`\nPregunta: ${pregunta}`);

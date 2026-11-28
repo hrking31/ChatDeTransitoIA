@@ -41,6 +41,8 @@
   --ejemplo-texto: #0057a8;
   --ejemplo-borde: #0057a8;
   --enfasis: #0057a8;
+  --pestana: #ffd100;
+  --pestana-texto: #141414;
   --letra: "Overpass", system-ui, sans-serif;
   --letra-codigo: "Overpass", system-ui, sans-serif;
 }
@@ -76,6 +78,8 @@
   --ejemplo-texto: #e4e4e7;
   --ejemplo-borde: #3f3f46;
   --enfasis: #00e599;
+  --pestana: #00e599;
+  --pestana-texto: #00180f;
   --letra: "Inter", system-ui, sans-serif;
   --letra-codigo: "JetBrains Mono", ui-monospace, monospace;
 }
@@ -109,8 +113,30 @@
   --color-ejemplo-texto: var(--ejemplo-texto);
   --color-ejemplo-borde: var(--ejemplo-borde);
   --color-enfasis: var(--enfasis);
+  --color-pestana: var(--pestana);
+  --color-pestana-texto: var(--pestana-texto);
   --font-sans: var(--letra);
   --font-mono: var(--letra-codigo);
+}
+
+/* Movimientos de la pestaña de instalar: se asoma al aparecer y el cartel entra
+   desde el borde. */
+@theme {
+  --animate-asomar: asomar 1.6s ease-out 0.4s both;
+  --animate-salir: salir 0.25s ease-out;
+
+  @keyframes asomar {
+    0% { transform: translateX(100%); }
+    35% { transform: translateX(-8px); }
+    50% { transform: translateX(0); }
+    70% { transform: translateX(-6px); }
+    100% { transform: translateX(0); }
+  }
+
+  @keyframes salir {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
 }
 
 body {

@@ -13,6 +13,8 @@
 //
 // Los límites están en LIMITES. Son provisionales: ajustarlos a la cuota que
 // muestre Google AI Studio (cada pregunta gasta varias llamadas a Gemini).
+// Los audios tienen los mismos límites, contados aparte: su visitante empieza por
+// PREFIJO_DE_VOZ.
 //
 // Modifica:  la tabla "visitas"; borra las visitas de hace más de un día.
 // Lo usan:   servidor/index.ts y pruebas/probar-servidor.ts
@@ -24,6 +26,8 @@ export const LIMITES = {
   porPersonaDia: 20,
   totalDia: 100,
 };
+
+export const PREFIJO_DE_VOZ = "voz:";
 
 export async function codigoDeVisitante(direccion: string, secreto: string): Promise<string> {
   const texto = new TextEncoder();
@@ -44,6 +48,7 @@ export async function prepararLimite(sql: Sql): Promise<void> {
 
 /** Devuelve null si puede preguntar, o el aviso para mostrarle si llegó a un límite. */
 export async function pedirTurno(sql: Sql, visitante: string): Promise<string | null> {
+  const esVoz = visitante.startsWith(PREFIJO_DE_VOZ);
   const resultados = await sql.transaction([
     // Atiende los turnos de uno en uno hasta que termine esta operación.
     sql`SELECT pg_advisory_xact_lock(hashtext('limite-de-consultas'))`,
@@ -52,7 +57,7 @@ export async function pedirTurno(sql: Sql, visitante: string): Promise<string | 
           SELECT
             count(*) FILTER (WHERE visitante = ${visitante} AND creada_en > now() - interval '1 minute') AS minuto,
             count(*) FILTER (WHERE visitante = ${visitante}) AS dia,
-            count(*) AS total
+            count(*) FILTER (WHERE starts_with(visitante, ${PREFIJO_DE_VOZ}) = ${esVoz}) AS total
           FROM visitas
         ),
         anotada AS (
@@ -68,6 +73,11 @@ export async function pedirTurno(sql: Sql, visitante: string): Promise<string | 
 
   const [cuenta] = resultados[2];
   if (cuenta.permitida) return null;
+  if (esVoz) {
+    if (cuenta.total >= LIMITES.totalDia) return "La voz llegó a su límite de hoy. Escribe tu pregunta.";
+    if (cuenta.dia >= LIMITES.porPersonaDia) return "Llegaste al límite de audios por hoy. Escribe tu pregunta.";
+    return "Vas muy rápido. Espera un minuto antes de grabar otra vez.";
+  }
   if (cuenta.total >= LIMITES.totalDia) return "La demo llegó a su límite de hoy. Vuelve mañana.";
   if (cuenta.dia >= LIMITES.porPersonaDia) return "Llegaste al límite de preguntas por hoy. Vuelve mañana.";
   return "Vas muy rápido. Espera un minuto y vuelve a preguntar.";

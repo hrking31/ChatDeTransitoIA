@@ -11,6 +11,7 @@ const simulado = vi.hoisted(() => ({
   preguntar: vi.fn(),
   registrar: vi.fn(),
   pedirTurno: vi.fn(),
+  transcribir: vi.fn(),
 }));
 
 vi.mock("@neondatabase/serverless", () => ({ neon: () => async () => [] }));
@@ -25,9 +26,11 @@ vi.mock("../../servidor/limite.ts", () => ({
   codigoDeVisitante: async () => "visitante",
   prepararLimite: vi.fn(),
   pedirTurno: simulado.pedirTurno,
+  PREFIJO_DE_VOZ: "voz:",
 }));
+vi.mock("../../servidor/agente/transcribir.ts", () => ({ transcribir: simulado.transcribir }));
 
-const { default: servidor } = await import("../../servidor/index.ts");
+const { default: servidor, BYTES_MAXIMOS } = await import("../../servidor/index.ts");
 
 const ORIGEN = "http://localhost:5173";
 const CLAVES = { DATABASE_URL: "direccion-secreta", GEMINI_API_KEY: "clave-secreta" };
@@ -113,6 +116,71 @@ describe("pregunta aceptada", () => {
   it("entrega la respuesta aunque falle el registro", async () => {
     simulado.registrar.mockRejectedValueOnce(new Error("sin base"));
     expect((await enviar()).status).toBe(200);
+  });
+});
+
+describe("audio", () => {
+  function enviarAudio({ tipo = "audio/webm;codecs=opus", audio = new Uint8Array([1, 2, 3]) } = {}) {
+    const request = new Request("https://servidor.prueba/transcribir", {
+      method: "POST",
+      headers: { "Content-Type": tipo, Origin: ORIGEN },
+      body: audio,
+    });
+    return servidor.fetch(request, CLAVES);
+  }
+
+  beforeEach(() => void simulado.transcribir.mockResolvedValue("¿cuánto vale ir sin casco?"));
+
+  it("devuelve el texto sin llamar al agente ni guardar nada", async () => {
+    const respuesta = await enviarAudio();
+    expect(respuesta.status).toBe(200);
+    expect(await respuesta.json()).toEqual({ texto: "¿cuánto vale ir sin casco?" });
+    expect(simulado.transcribir.mock.calls[0].slice(1)).toEqual(["AQID", "audio/webm"]);
+    expect(simulado.preguntar).not.toHaveBeenCalled();
+    expect(simulado.registrar).not.toHaveBeenCalled();
+  });
+
+  it("cuenta los audios aparte de las preguntas", async () => {
+    await enviarAudio();
+    expect(simulado.pedirTurno.mock.calls[0][1]).toBe("voz:visitante");
+  });
+
+  it("entrega el audio de iPhone con el nombre que entiende Gemini", async () => {
+    await enviarAudio({ tipo: "audio/mp4" });
+    expect(simulado.transcribir.mock.calls[0][2]).toBe("audio/m4a");
+  });
+
+  it("oculta los datos personales de lo transcrito", async () => {
+    simulado.transcribir.mockResolvedValue("mi cédula es 1032456789");
+    expect(await (await enviarAudio()).json()).toEqual({ texto: "mi cédula es [dato oculto]" });
+  });
+
+  it.each([
+    ["de otro formato", 400, { tipo: "video/mp4" }],
+    ["vacío", 400, { audio: new Uint8Array() }],
+    ["demasiado grande", 413, { audio: new Uint8Array(BYTES_MAXIMOS + 1) }],
+  ])("un audio %s responde %i sin gastar cuota", async (_caso, estado, peticion) => {
+    expect((await enviarAudio(peticion)).status).toBe(estado);
+    expect(simulado.pedirTurno).not.toHaveBeenCalled();
+    expect(simulado.transcribir).not.toHaveBeenCalled();
+  });
+
+  it("no transcribe si se llegó al límite", async () => {
+    simulado.pedirTurno.mockResolvedValue("Llegaste al límite de audios.");
+    expect((await enviarAudio()).status).toBe(429);
+    expect(simulado.transcribir).not.toHaveBeenCalled();
+  });
+
+  it("avisa si no se oyó ninguna voz", async () => {
+    simulado.transcribir.mockResolvedValue("");
+    expect((await enviarAudio()).status).toBe(422);
+  });
+
+  it("no revela detalles si falla Gemini", async () => {
+    simulado.transcribir.mockRejectedValue(new Error("fallo con clave-secreta"));
+    const respuesta = await enviarAudio();
+    expect(respuesta.status).toBe(500);
+    expect(await respuesta.text()).not.toContain("secreta");
   });
 });
 

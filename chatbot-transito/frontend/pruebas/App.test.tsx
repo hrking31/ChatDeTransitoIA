@@ -1,7 +1,7 @@
 // PRUEBAS DE LA PANTALLA COMPLETA
 //
 // Qué comprueban: enviar una pregunta, mostrar la respuesta o el aviso, el tema y
-// el botón de instalar. El servidor es simulado.
+// la pestaña de instalar. El servidor es simulado.
 // Sin internet ni cuota.  Cómo se usan:  npm test
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -105,25 +105,59 @@ describe("tema e instalación", () => {
 
   const avisoDeInstalacion = () => Object.assign(new Event("beforeinstallprompt"), { prompt: vi.fn() });
 
-  it("ofrece instalar solo cuando el navegador lo permite", () => {
+  const pestana = () => screen.queryByRole("button", { name: "Instalar la app" });
+  const abrirPestana = () => fireEvent.click(screen.getByRole("button", { name: "Instalar la app" }));
+  const botonInstalar = () => screen.queryByRole("button", { name: "Instalar" });
+
+  it("la pestaña instala cuando el navegador lo permite", () => {
     render(<App />);
-    expect(screen.queryByRole("button", { name: "Instalar" })).toBeNull();
+    expect(botonInstalar()).toBeNull();
     const aviso = avisoDeInstalacion();
     act(() => void window.dispatchEvent(aviso));
+    abrirPestana();
     fireEvent.click(screen.getByRole("button", { name: "Instalar" }));
     expect(aviso.prompt).toHaveBeenCalledTimes(1);
   });
 
-  it("quita el botón una vez instalada", () => {
+  it("si se cancela o no hay aviso, explica cómo instalar y la pestaña sigue", () => {
     render(<App />);
-    act(() => void window.dispatchEvent(avisoDeInstalacion()));
-    act(() => void window.dispatchEvent(new Event("appinstalled")));
-    expect(screen.queryByRole("button", { name: "Instalar" })).toBeNull();
-    act(() => void window.dispatchEvent(avisoDeInstalacion()));
-    expect(screen.queryByRole("button", { name: "Instalar" })).toBeNull();
+    abrirPestana();
+    expect(botonInstalar()).toBeNull();
+    expect(screen.getByText("Agregar a pantalla principal")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(pestana()).toBeTruthy();
   });
 
-  it("no ofrece instalar si ya se abrió como aplicación", () => {
+  it("el cartel se cierra con Escape", () => {
+    render(<App />);
+    abrirPestana();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(pestana()).toBeTruthy();
+  });
+
+  it("en iPhone explica sus propios pasos", () => {
+    const agente = vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (iPhone)");
+    render(<App />);
+    abrirPestana();
+    expect(screen.getByText("Agregar a inicio")).toBeTruthy();
+    agente.mockRestore();
+  });
+
+  it("confirma la instalación y quita la pestaña", () => {
+    render(<App />);
+    act(() => void window.dispatchEvent(avisoDeInstalacion()));
+    abrirPestana();
+    act(() => void window.dispatchEvent(new Event("appinstalled")));
+    expect(screen.getByRole("dialog", { name: "App instalada" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(pestana()).toBeNull();
+    act(() => void window.dispatchEvent(avisoDeInstalacion()));
+    expect(pestana()).toBeNull();
+  });
+
+  it("no muestra la pestaña si ya se abrió como aplicación", () => {
     vi.stubGlobal("matchMedia", (consulta: string) => ({
       matches: consulta.includes("standalone"),
       addEventListener: () => {},
@@ -131,6 +165,6 @@ describe("tema e instalación", () => {
     }));
     render(<App />);
     act(() => void window.dispatchEvent(avisoDeInstalacion()));
-    expect(screen.queryByRole("button", { name: "Instalar" })).toBeNull();
+    expect(pestana()).toBeNull();
   });
 });
