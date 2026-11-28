@@ -16,7 +16,7 @@ Proyecto iniciado el 11 de septiembre de 2025.
 
 ## Tecnologías
 
-React · TypeScript · Hono · Cloudflare Workers · PostgreSQL (Neon) · Gemini · Firebase Hosting
+React · TypeScript · Cloudflare Workers · PostgreSQL (Neon) · Gemini · Firebase Hosting
 
 ## Cómo funciona
 

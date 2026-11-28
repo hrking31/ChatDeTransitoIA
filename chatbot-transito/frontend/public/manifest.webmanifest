@@ -1,0 +1,16 @@
+{
+  "name": "Chat de Tránsito",
+  "short_name": "Tránsito",
+  "description": "Preguntas sobre el Código Nacional de Tránsito de Colombia (Ley 769 de 2002).",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#0057A8",
+  "icons": [
+    { "src": "/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

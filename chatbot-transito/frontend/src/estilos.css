@@ -1,0 +1,139 @@
+/*
+  COLORES Y LETRAS DE LOS DOS TEMAS
+
+  Para qué sirve: definir en un solo lugar cómo se ve la pantalla.
+    claro   "Señales viales": azul informativo, rojo para la multa, amarillo
+            para avisos y verde para enviar.
+    oscuro  "Semáforo neón": fondo negro con los mismos colores en tono neón.
+  El tema activo lo indica data-tema en <html> (ver tema.ts).
+  Para cambiar un color, editar su variable aquí.
+*/
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --fondo: #f4f4f2;
+  --superficie: #ffffff;
+  --texto: #141414;
+  --tenue: #4d4d4d;
+  --borde: #d4d4d0;
+  --barra: #0057a8;
+  --barra-texto: #ffffff;
+  --barra-borde: #ffffff;
+  --campo: #ffffff;
+  --campo-borde: #77776f;
+  --usuario: #0057a8;
+  --usuario-texto: #ffffff;
+  --usuario-borde: #0057a8;
+  --accion: #00703c;
+  --accion-texto: #ffffff;
+  --multa: #ffffff;
+  --multa-borde: #c8102e;
+  --multa-texto: #141414;
+  --multa-grosor: 6px;
+  --multa-radio: 16px;
+  --aviso: #ffd100;
+  --aviso-borde: #141414;
+  --aviso-texto: #141414;
+  --fuente: #0057a8;
+  --fuente-texto: #ffffff;
+  --fuente-borde: #0057a8;
+  --ejemplo-texto: #0057a8;
+  --ejemplo-borde: #0057a8;
+  --enfasis: #0057a8;
+  --letra: "Overpass", system-ui, sans-serif;
+  --letra-codigo: "Overpass", system-ui, sans-serif;
+}
+
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+  --fondo: #000000;
+  --superficie: #141414;
+  --texto: #f4f4f5;
+  --tenue: #a1a1aa;
+  --borde: #262626;
+  --barra: #141414;
+  --barra-texto: #f4f4f5;
+  --barra-borde: #3f3f46;
+  --campo: #000000;
+  --campo-borde: #6b6b73;
+  --usuario: #0b2a1f;
+  --usuario-texto: #f4f4f5;
+  --usuario-borde: #00e599;
+  --accion: #00e599;
+  --accion-texto: #00180f;
+  --multa: #1e0a0c;
+  --multa-borde: #ff4d5a;
+  --multa-texto: #ff6b75;
+  --multa-grosor: 1px;
+  --multa-radio: 6px;
+  --aviso: #1d1a05;
+  --aviso-borde: #ffd60a;
+  --aviso-texto: #ffe873;
+  --fuente: transparent;
+  --fuente-texto: #f4f4f5;
+  --fuente-borde: #3f3f46;
+  --ejemplo-texto: #e4e4e7;
+  --ejemplo-borde: #3f3f46;
+  --enfasis: #00e599;
+  --letra: "Inter", system-ui, sans-serif;
+  --letra-codigo: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* Nombres para usar las variables como clases: bg-fondo, text-tenue, etc. */
+@theme inline {
+  --color-fondo: var(--fondo);
+  --color-superficie: var(--superficie);
+  --color-texto: var(--texto);
+  --color-tenue: var(--tenue);
+  --color-borde: var(--borde);
+  --color-barra: var(--barra);
+  --color-barra-texto: var(--barra-texto);
+  --color-barra-borde: var(--barra-borde);
+  --color-campo: var(--campo);
+  --color-campo-borde: var(--campo-borde);
+  --color-usuario: var(--usuario);
+  --color-usuario-texto: var(--usuario-texto);
+  --color-usuario-borde: var(--usuario-borde);
+  --color-accion: var(--accion);
+  --color-accion-texto: var(--accion-texto);
+  --color-multa: var(--multa);
+  --color-multa-borde: var(--multa-borde);
+  --color-multa-texto: var(--multa-texto);
+  --color-aviso: var(--aviso);
+  --color-aviso-borde: var(--aviso-borde);
+  --color-aviso-texto: var(--aviso-texto);
+  --color-fuente: var(--fuente);
+  --color-fuente-texto: var(--fuente-texto);
+  --color-fuente-borde: var(--fuente-borde);
+  --color-ejemplo-texto: var(--ejemplo-texto);
+  --color-ejemplo-borde: var(--ejemplo-borde);
+  --color-enfasis: var(--enfasis);
+  --font-sans: var(--letra);
+  --font-mono: var(--letra-codigo);
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--letra);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--enfasis);
+  outline-offset: 2px;
+}
+
+/* Sobre la barra azul del tema claro el contorno debe ser blanco. */
+header :focus-visible {
+  outline-color: var(--barra-texto);
+}

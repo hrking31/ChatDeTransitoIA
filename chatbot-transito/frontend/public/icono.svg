@@ -1,0 +1,8 @@
+<!-- Ícono de la aplicación: un semáforo. Las versiones .png usan el mismo dibujo. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#000000"/>
+  <rect x="168" y="76" width="176" height="360" rx="88" fill="#1f1f23"/>
+  <circle cx="256" cy="160" r="48" fill="#ff4d5a"/>
+  <circle cx="256" cy="256" r="48" fill="#ffd60a"/>
+  <circle cx="256" cy="352" r="48" fill="#00e599"/>
+</svg>

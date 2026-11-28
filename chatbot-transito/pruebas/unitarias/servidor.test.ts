@@ -1,0 +1,135 @@
+// PRUEBAS DEL SERVIDOR
+//
+// Qué comprueban: qué peticiones rechaza servidor/index.ts y en qué orden trabaja
+// (límite, datos personales, agente y registro). El agente, el límite y la base
+// de datos son simulados; la prueba contra los servicios reales es
+// npm run probar-servidor.
+// Sin internet ni claves.  Cómo se usan:  npm test
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const simulado = vi.hoisted(() => ({
+  preguntar: vi.fn(),
+  registrar: vi.fn(),
+  pedirTurno: vi.fn(),
+}));
+
+vi.mock("@neondatabase/serverless", () => ({ neon: () => async () => [] }));
+vi.mock("../../servidor/agente/agente.ts", () => ({ preguntar: simulado.preguntar }));
+vi.mock("../../servidor/agente/registro.ts", async (original) => ({
+  ...(await original<typeof import("../../servidor/agente/registro.ts")>()),
+  prepararRegistro: vi.fn(),
+  registrar: simulado.registrar,
+  borrarAntiguos: vi.fn(),
+}));
+vi.mock("../../servidor/limite.ts", () => ({
+  codigoDeVisitante: async () => "visitante",
+  prepararLimite: vi.fn(),
+  pedirTurno: simulado.pedirTurno,
+}));
+
+const { default: servidor } = await import("../../servidor/index.ts");
+
+const ORIGEN = "http://localhost:5173";
+const CLAVES = { DATABASE_URL: "direccion-secreta", GEMINI_API_KEY: "clave-secreta" };
+
+function enviar({
+  ruta = "/preguntar",
+  metodo = "POST",
+  origen = ORIGEN as string | null,
+  cuerpo = JSON.stringify({ pregunta: "¿cuánto vale?" }),
+  claves = CLAVES,
+} = {}) {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (origen) headers.Origin = origen;
+  const request = new Request(`https://servidor.prueba${ruta}`, {
+    method: metodo,
+    headers,
+    body: metodo === "POST" ? cuerpo : undefined,
+  });
+  return servidor.fetch(request, claves);
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  simulado.pedirTurno.mockResolvedValue(null);
+  simulado.preguntar.mockResolvedValue({ texto: "Respuesta", fuentes: ["art. 30"], herramientas: [], tokens: 1 });
+});
+
+describe("peticiones rechazadas", () => {
+  it.each([
+    ["de otra página", 403, { origen: "https://otra.example" }],
+    ["sin página de origen", 403, { origen: null }],
+    ["a otra dirección", 404, { ruta: "/otra" }],
+    ["con otro método", 405, { metodo: "GET" }],
+    ["con la pregunta vacía", 400, { cuerpo: JSON.stringify({ pregunta: "   " }) }],
+    ["con un texto mal formado", 400, { cuerpo: "esto no es válido" }],
+    ["con una pregunta que no es texto", 400, { cuerpo: JSON.stringify({ pregunta: 5 }) }],
+    ["con una pregunta muy larga", 400, { cuerpo: JSON.stringify({ pregunta: "a".repeat(501) }) }],
+  ])("%s responde %i sin gastar cuota", async (_caso, estado, peticion) => {
+    const respuesta = await enviar(peticion);
+    expect(respuesta.status).toBe(estado);
+    expect(simulado.pedirTurno).not.toHaveBeenCalled();
+    expect(simulado.preguntar).not.toHaveBeenCalled();
+  });
+
+  it("avisa si faltan las claves", async () => {
+    const respuesta = await enviar({ claves: { DATABASE_URL: "", GEMINI_API_KEY: "" } });
+    expect(respuesta.status).toBe(500);
+    expect(simulado.preguntar).not.toHaveBeenCalled();
+  });
+
+  it("contesta la consulta de permiso del navegador", async () => {
+    const respuesta = await enviar({ metodo: "OPTIONS" });
+    expect(respuesta.status).toBe(204);
+    expect(respuesta.headers.get("Access-Control-Allow-Origin")).toBe(ORIGEN);
+  });
+});
+
+describe("pregunta aceptada", () => {
+  it("devuelve la respuesta y los textos consultados", async () => {
+    const respuesta = await enviar();
+    expect(respuesta.status).toBe(200);
+    expect(await respuesta.json()).toEqual({ respuesta: "Respuesta", fuentes: ["art. 30"] });
+  });
+
+  it("oculta los datos personales antes del agente y del registro", async () => {
+    await enviar({ cuerpo: JSON.stringify({ pregunta: "mi cédula es 1032456789" }) });
+    const segura = "mi cédula es [dato oculto]";
+    expect(simulado.preguntar.mock.calls[0][2]).toBe(segura);
+    expect(simulado.registrar.mock.calls[0][1]).toMatchObject({ origen: "web", pregunta: segura });
+  });
+
+  it("entrega la respuesta aunque falle el registro", async () => {
+    simulado.registrar.mockRejectedValueOnce(new Error("sin base"));
+    expect((await enviar()).status).toBe(200);
+  });
+});
+
+describe("límite y fallos", () => {
+  it("no llama al agente si se llegó al límite", async () => {
+    simulado.pedirTurno.mockResolvedValue("Vas muy rápido.");
+    const respuesta = await enviar();
+    expect(respuesta.status).toBe(429);
+    expect(await respuesta.json()).toEqual({ error: "Vas muy rápido." });
+    expect(simulado.preguntar).not.toHaveBeenCalled();
+  });
+
+  it("no atiende si no puede revisar el límite", async () => {
+    simulado.pedirTurno.mockRejectedValue(new Error("sin base"));
+    expect((await enviar()).status).toBe(500);
+    expect(simulado.preguntar).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["503 UNAVAILABLE", 503],
+    ["429 RESOURCE_EXHAUSTED", 429],
+    ["fallo con clave-secreta en direccion-secreta", 500],
+  ])("ante «%s» responde %i sin revelar detalles", async (mensaje, estado) => {
+    simulado.preguntar.mockRejectedValue(new Error(mensaje));
+    const respuesta = await enviar();
+    expect(respuesta.status).toBe(estado);
+    expect(await respuesta.text()).not.toMatch(/secreta|UNAVAILABLE|EXHAUSTED/);
+    expect(simulado.registrar.mock.calls[0][1].error).not.toContain("secreta");
+  });
+});

@@ -12,13 +12,16 @@
     "preguntar": "node --env-file=.env --experimental-strip-types --disable-warning=ExperimentalWarning pruebas/preguntar.ts",
     "evaluar": "node --env-file=.env --experimental-strip-types --disable-warning=ExperimentalWarning pruebas/evaluar.ts",
     "probar-servidor": "node --env-file=.env --experimental-strip-types --disable-warning=ExperimentalWarning pruebas/probar-servidor.ts",
-    "revisar-tipos": "tsc"
+    "chat": "npm --prefix frontend run dev",
+    "revisar-tipos": "tsc",
+    "test": "vitest run && npm --prefix frontend test"
   },
   "author": "",
   "license": "ISC",
   "devDependencies": {
     "@types/node": "^22.20.7",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
