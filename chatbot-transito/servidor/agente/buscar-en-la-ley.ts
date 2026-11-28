@@ -14,6 +14,7 @@
 import type { GoogleGenAI } from "@google/genai";
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { DIMENSIONES, MODELO_VECTORES } from "./modelos.ts";
+import { reintentar } from "./reintentar.ts";
 
 export type Sql = NeonQueryFunction<false, false>;
 
@@ -33,11 +34,13 @@ const LARGO_MAXIMO_ARTICULO = 8000;
  * Cada una ordena sus resultados y se suman los puestos (fusión por posición).
  */
 export async function buscarEnLaLey(sql: Sql, gemini: GoogleGenAI, consulta: string): Promise<Fragmento[]> {
-  const respuesta = await gemini.models.embedContent({
-    model: MODELO_VECTORES,
-    contents: `task: question answering | query: ${consulta}`,
-    config: { outputDimensionality: DIMENSIONES },
-  });
+  const respuesta = await reintentar(() =>
+    gemini.models.embedContent({
+      model: MODELO_VECTORES,
+      contents: `task: question answering | query: ${consulta}`,
+      config: { outputDimensionality: DIMENSIONES },
+    }),
+  );
   const valores = respuesta.embeddings?.[0]?.values;
   if (valores?.length !== DIMENSIONES) throw new Error("Gemini no devolvió el vector de la consulta.");
   const vector = JSON.stringify(valores);

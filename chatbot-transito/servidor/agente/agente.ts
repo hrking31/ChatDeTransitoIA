@@ -17,7 +17,7 @@
 // Necesita:  que quien lo llame le entregue las conexiones a Neon y a Gemini.
 // Modifica:  nada. No guarda el registro: de eso se encarga quien lo llama, con
 //            registro.ts.
-// Lo usan:   pruebas/preguntar.ts y pruebas/evaluar.ts (y luego el servidor).
+// Lo usan:   servidor/index.ts, pruebas/preguntar.ts y pruebas/evaluar.ts
 //
 // Para cambiar cómo responde, editar INSTRUCCIONES y repetir npm run evaluar.
 // No usa nada propio de Node.js, para poder publicarlo luego en un servidor.
@@ -25,6 +25,7 @@ import { FunctionCallingConfigMode, type Content, type FunctionDeclaration, type
 import { buscarEnLaLey, verArticulo, type Fragmento, type Sql } from "./buscar-en-la-ley.ts";
 import { calcularMulta, type Multa } from "./calcular-multa.ts";
 import { MODELO_CONVERSACION } from "./modelos.ts";
+import { reintentar } from "./reintentar.ts";
 
 /** Límite de vueltas con herramientas, para no gastar la cuota sin fin. */
 const MAXIMO_VUELTAS = 4;
@@ -111,18 +112,20 @@ export async function preguntar(sql: Sql, gemini: GoogleGenAI, pregunta: string)
 
   for (let vuelta = 0; vuelta <= MAXIMO_VUELTAS; vuelta++) {
     const ultima = vuelta === MAXIMO_VUELTAS;
-    const respuesta = await gemini.models.generateContent({
-      model: MODELO_CONVERSACION,
-      contents: conversacion,
-      config: {
-        systemInstruction: INSTRUCCIONES,
-        tools: [{ functionDeclarations: HERRAMIENTAS }],
-        // En la última vuelta ya no puede pedir herramientas: debe responder.
-        toolConfig: {
-          functionCallingConfig: { mode: ultima ? FunctionCallingConfigMode.NONE : FunctionCallingConfigMode.AUTO },
+    const respuesta = await reintentar(() =>
+      gemini.models.generateContent({
+        model: MODELO_CONVERSACION,
+        contents: conversacion,
+        config: {
+          systemInstruction: INSTRUCCIONES,
+          tools: [{ functionDeclarations: HERRAMIENTAS }],
+          // En la última vuelta ya no puede pedir herramientas: debe responder.
+          toolConfig: {
+            functionCallingConfig: { mode: ultima ? FunctionCallingConfigMode.NONE : FunctionCallingConfigMode.AUTO },
+          },
         },
-      },
-    });
+      }),
+    );
     tokens += respuesta.usageMetadata?.totalTokenCount ?? 0;
 
     const pedidos = respuesta.functionCalls ?? [];

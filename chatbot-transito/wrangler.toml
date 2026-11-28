@@ -1,0 +1,15 @@
+# CONFIGURACIÓN DEL SERVIDOR EN CLOUDFLARE
+#
+# Para qué sirve: decirle a Cloudflare cómo se llama el servidor y por qué archivo
+# empieza cuando lo publique desde GitHub. No hace falta instalar Wrangler en el PC.
+#
+# - name: debe ser igual al nombre del Worker en el panel de Cloudflare.
+# - main: la puerta de entrada; Cloudflare incluye lo que ese archivo usa.
+# - nodejs_compat: permite que las librerías usen funciones propias de Node.js.
+#
+# Las claves NO van aquí: se guardan como secretos en el panel de Cloudflare
+# (Settings → Variables and Secrets): DATABASE_URL y GEMINI_API_KEY.
+name = "chatbot-transito-api"
+main = "servidor/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]

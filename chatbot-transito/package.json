@@ -11,6 +11,7 @@
     "crear-vectores": "node --env-file=.env --experimental-strip-types --disable-warning=ExperimentalWarning ingesta/crear-vectores.ts",
     "preguntar": "node --env-file=.env --experimental-strip-types --disable-warning=ExperimentalWarning pruebas/preguntar.ts",
     "evaluar": "node --env-file=.env --experimental-strip-types --disable-warning=ExperimentalWarning pruebas/evaluar.ts",
+    "probar-servidor": "node --env-file=.env --experimental-strip-types --disable-warning=ExperimentalWarning pruebas/probar-servidor.ts",
     "revisar-tipos": "tsc"
   },
   "author": "",
