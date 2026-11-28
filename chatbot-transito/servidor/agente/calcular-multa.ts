@@ -1,5 +1,21 @@
-// Pasa a pesos una multa dada en salarios mínimos diarios, con la tabla oficial.
+// CALCULADORA DE MULTAS (herramienta del agente)
+//
+// Para qué sirve: decir cuánto vale en pesos una multa que la ley expresa en
+// salarios mínimos diarios.
+//
+// Qué hace:
+//   1. Busca en la tabla oficial cuántas UVB equivalen a esos salarios.
+//   2. Multiplica por el precio de la UVB del año.
+//   3. Devuelve el valor con un aviso. Si la cantidad no está en la tabla, dice
+//      que no hay cifra oficial; nunca la estima. Si el año ya cambió, advierte.
+//
+// Ejemplo:   calcularMulta(30)  →  $1.266.222 (2026)
+// Necesita:  valores-multas.ts. No usa internet.
+// Modifica:  nada.
+// Lo usa:    agente.ts
+//
 // La cuenta la hace el programa y no el modelo, para evitar errores.
+// No calcula descuentos.
 import { VALORES } from "./valores-multas.ts";
 
 export type Multa =

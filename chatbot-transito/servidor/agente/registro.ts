@@ -1,4 +1,19 @@
-// Guarda cada consulta al agente en la tabla "consultas", para revisar calidad y errores.
+// REGISTRO DE CONSULTAS
+//
+// Para qué sirve: guardar lo que se le pregunta al agente, para revisar la calidad
+// y los errores.
+//
+// Qué hace:
+//   prepararRegistro  crea la tabla "consultas" si no existe; no borra nada.
+//   registrar         agrega una fila: pregunta, respuesta, herramientas, textos
+//                     consultados, modelo, tokens, duración, error y origen.
+//   mensajeSeguro     oculta las claves en los mensajes de error antes de usarlos.
+//
+// Modifica:  la tabla "consultas" en Neon.
+// Lo usan:   pruebas/preguntar.ts y pruebas/evaluar.ts (y luego el servidor).
+//
+// Pendiente antes de publicar el chat: ocultar datos personales de las preguntas
+// y borrar los registros antiguos.
 import type { Respuesta } from "./agente.ts";
 import type { Sql } from "./buscar-en-la-ley.ts";
 import { MODELO_CONVERSACION } from "./modelos.ts";

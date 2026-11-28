@@ -1,8 +1,21 @@
-// TEMPORAL: eliminar este buscador de consola cuando exista el frontend;
-// desde entonces se buscará en el chat.
+// BUSCADOR DE LA LEY EN LA CONSOLA
 //
-// Uso:  npm run buscar -- casco moto     (por palabras)
-//       npm run buscar -- 131            (un artículo completo)
+// Para qué sirve: leer un artículo o buscar palabras rápidamente, gratis y sin
+// internet. Útil para comparar lo que responde el agente con el texto de la ley.
+//
+// Qué hace:
+//   - Con un número, muestra ese artículo completo y sus avisos.
+//   - Con palabras, muestra hasta 5 artículos que las contienen, primero los que
+//     tienen más de ellas. No distingue tildes ni mayúsculas.
+//
+// Cómo se usa:  npm run buscar -- 131            (un artículo completo)
+//               npm run buscar -- casco moto     (por palabras)
+//
+// Necesita:  el archivo datos/ley769.json. No usa claves, Neon ni Gemini.
+// Modifica:  nada, solo lee.
+//
+// Límite: busca las palabras tal como se escriben (también las que empiezan
+// igual); no entiende sinónimos ni usa el agente. El chat no depende de él.
 import { readFileSync } from "node:fs";
 
 interface Articulo {

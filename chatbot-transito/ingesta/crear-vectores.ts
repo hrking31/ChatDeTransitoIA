@@ -1,10 +1,23 @@
-// Pide a Gemini los números (embeddings) de cada fragmento que aún no los tiene
-// y los guarda en Neon. Si se interrumpe, al repetirlo continúa donde quedó.
+// PASO 3 DE LA INGESTA: CREAR LOS NÚMEROS PARA BUSCAR POR SIGNIFICADO
 //
-// Uso: npm run crear-vectores
+// Para qué sirve: que la búsqueda encuentre textos por su significado y no solo
+// por palabras iguales (por ejemplo, "moto" y "motocicleta").
+//
+// Qué hace:
+//   1. Toma de Neon los fragmentos que aún no tienen números (embeddings).
+//   2. Se los pide a Gemini en grupos de 20.
+//   3. Los guarda en la columna "embedding" de la tabla "fragmentos".
+//   Si Gemini avisa que se llegó al límite, espera y vuelve a intentar. Si se
+//   interrumpe, al repetirlo continúa donde quedó.
+//
+// Cómo se usa:  npm run crear-vectores   (después de npm run cargar-ley)
+//
+// Necesita:  internet y el archivo .env (DATABASE_URL y GEMINI_API_KEY).
+// Modifica:  la columna "embedding". Gasta cuota de Gemini.
+// Usa:       servidor/agente/modelos.ts
 import { GoogleGenAI } from "@google/genai";
 import { neon } from "@neondatabase/serverless";
-import { DIMENSIONES, MODELO_VECTORES as MODELO } from "../agente/modelos.ts";
+import { DIMENSIONES, MODELO_VECTORES as MODELO } from "../servidor/agente/modelos.ts";
 
 const TAMANO_GRUPO = 20;
 const MAXIMO_ESPERAS = 5;

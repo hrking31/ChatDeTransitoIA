@@ -1,14 +1,37 @@
-// Prueba de calidad: hace las preguntas de preguntas.json al agente y comprueba
-// que consulte los textos correctos y que la respuesta incluya los datos clave.
-// La calificación es automática y puede equivocarse: revisar las que fallen.
+// PRUEBA DE CALIDAD (el "examen" del agente)
 //
-// Uso: npm run evaluar            (todas)
-//      npm run evaluar -- 4 5     (solo las preguntas 4 y 5)
+// Para qué sirve: comprobar que el agente sigue respondiendo bien después de
+// cualquier cambio.
+//
+// Qué hace:
+//   1. Lee las preguntas de preguntas.json y se las hace al agente una por una.
+//   2. Comprueba que haya consultado los textos correctos y que la respuesta
+//      tenga los datos clave y no tenga errores conocidos.
+//   3. Guarda cada consulta en la tabla "consultas" (origen "prueba").
+//   4. Muestra la nota, el tiempo y los tokens promedio.
+//
+// Cada pregunta de preguntas.json puede tener (ese archivo no admite comentarios):
+//   "pregunta"         lo que se le pregunta al agente.
+//   "fuentes"          textos de la ley que debe consultar.
+//   "incluye"          lo que la respuesta debe tener.
+//   "excluye"          lo que la respuesta no debe tener.
+//   "sinHerramientas"  true si no debe buscar (preguntas ajenas al tema).
+// "incluye" y "excluye" se escriben sin tildes y en minúscula; "|" significa "o".
+//
+// Cómo se usa:  npm run evaluar            (todas)
+//               npm run evaluar -- 4 5     (solo las preguntas 4 y 5)
+//
+// Necesita:  internet y el archivo .env (DATABASE_URL y GEMINI_API_KEY).
+// Modifica:  agrega filas en "consultas". Gasta cuota de Gemini; todas las
+//            preguntas tardan varios minutos.
+//
+// Ojo: solo compara palabras y puede equivocarse: revisar las que fallen. Si
+// Gemini está saturado (error 503), repetir esa pregunta.
 import { readFileSync } from "node:fs";
 import { GoogleGenAI } from "@google/genai";
 import { neon } from "@neondatabase/serverless";
-import { preguntar, type Respuesta } from "../agente/agente.ts";
-import { mensajeSeguro, prepararRegistro, registrar } from "../agente/registro.ts";
+import { preguntar, type Respuesta } from "../servidor/agente/agente.ts";
+import { mensajeSeguro, prepararRegistro, registrar } from "../servidor/agente/registro.ts";
 
 interface Caso {
   pregunta: string;

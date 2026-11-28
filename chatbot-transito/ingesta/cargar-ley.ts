@@ -1,7 +1,23 @@
-// Carga datos/ley769.json en PostgreSQL (Neon) y prepara la búsqueda en español.
-// Reemplaza solo el contenido de las tablas "articulos" y "fragmentos".
+// PASO 2 DE LA INGESTA: PASAR LA LEY A LA BASE DE DATOS
 //
-// Uso: npm run cargar-ley
+// Para qué sirve: dejar la ley en Neon (PostgreSQL), lista para que el agente
+// pueda buscar en ella.
+//
+// Qué hace:
+//   1. Lee datos/ley769.json.
+//   2. Parte cada artículo en fragmentos: el 131 por código de infracción (cada
+//      uno con la multa de su categoría), el 2 por definición, el 152 separando
+//      grados y parágrafos, y los demás por grupos de párrafos.
+//   3. Crea las tablas "articulos" y "fragmentos" y la búsqueda en español sin
+//      tildes, si todavía no existen.
+//   4. Reemplaza su contenido de una sola vez: si algo falla, queda lo anterior.
+//      Conserva los vectores de los fragmentos que no cambiaron.
+//
+// Cómo se usa:  npm run cargar-ley
+//
+// Necesita:  internet, datos/ley769.json y DATABASE_URL en el archivo .env.
+// Modifica:  las tablas "articulos" y "fragmentos". No toca "consultas".
+// Después:   npm run crear-vectores
 import { readFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
 

@@ -1,8 +1,24 @@
-// Descarga la Ley 769 de la web de la Secretaría del Senado y genera un registro
-// por artículo en datos/ley769.json. Guarda solo el texto de la ley: las notas
-// editoriales de la compilación tienen derechos reservados y se descartan.
+// PASO 1 DE LA INGESTA: TRAER LA LEY DESDE LA WEB
 //
-// Uso: npm run extraer-ley
+// Para qué sirve: obtener el texto actualizado de la Ley 769 de 2002.
+//
+// Qué hace:
+//   1. Descarga las páginas de la Secretaría del Senado (sigue "Siguiente").
+//   2. Quita menús, texto tachado y notas editoriales. Guarda solo el texto de la
+//      ley, porque las notas de la compilación tienen derechos reservados.
+//   3. Separa un registro por artículo, con capítulo, estado y las normas que lo
+//      cambiaron.
+//   4. Comprueba que no falten los artículos 1 a 170 ni haya repetidos, vacíos o
+//      pegados. Si algo falla, se detiene y no reemplaza los datos anteriores.
+//
+// Cómo se usa:  npm run extraer-ley
+//
+// Necesita:  internet. No usa claves.
+// Modifica:  reemplaza datos/ley769.json.
+// Después:   npm run cargar-ley  y  npm run crear-vectores
+//
+// Ojo: depende de cómo esté hecha la web; si cambia, puede dejar de funcionar.
+// Los artículos de REVISION_MANUAL hay que confirmarlos a mano.
 import { writeFileSync } from "node:fs";
 
 const BASE = "http://www.secretariasenado.gov.co/senado/basedoc/";

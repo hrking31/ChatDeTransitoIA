@@ -1,5 +1,25 @@
-// El agente: Gemini decide qué herramienta usar, el programa la ejecuta
-// y Gemini redacta la respuesta con lo encontrado.
+// EL AGENTE: la pieza central del chat
+//
+// Para qué sirve: recibir una pregunta sobre tránsito y devolver una respuesta
+// basada en el texto de la ley.
+//
+// Qué hace:
+//   1. Envía a Gemini la pregunta, las INSTRUCCIONES y la lista de HERRAMIENTAS.
+//   2. Gemini pide una herramienta y este programa la ejecuta:
+//        buscar_en_la_ley  busca textos en Neon.
+//        ver_articulo      trae un artículo por su número.
+//        calcular_multa    pasa una multa a pesos.
+//   3. Le devuelve el resultado a Gemini, que pide otra herramienta o redacta.
+//      Hay un máximo de vueltas (MAXIMO_VUELTAS) para no gastar sin límite.
+//
+// Entrega:   preguntar(sql, gemini, pregunta) devuelve el texto de la respuesta,
+//            las herramientas usadas, los textos consultados y los tokens.
+// Necesita:  que quien lo llame le entregue las conexiones a Neon y a Gemini.
+// Modifica:  nada. No guarda el registro: de eso se encarga quien lo llama, con
+//            registro.ts.
+// Lo usan:   pruebas/preguntar.ts y pruebas/evaluar.ts (y luego el servidor).
+//
+// Para cambiar cómo responde, editar INSTRUCCIONES y repetir npm run evaluar.
 // No usa nada propio de Node.js, para poder publicarlo luego en un servidor.
 import { FunctionCallingConfigMode, type Content, type FunctionDeclaration, type GoogleGenAI } from "@google/genai";
 import { buscarEnLaLey, verArticulo, type Fragmento, type Sql } from "./buscar-en-la-ley.ts";

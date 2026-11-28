@@ -1,10 +1,26 @@
-// TEMPORAL: para probar el agente desde la consola mientras no hay frontend.
+// PREGUNTAR AL AGENTE DESDE LA CONSOLA
 //
-// Uso: npm run preguntar -- me pasé el semáforo en rojo
+// Para qué sirve: probar el agente sin pantalla ni servidor y encontrar fallos.
+//
+// Qué hace:
+//   1. Toma la pregunta escrita después de "--".
+//   2. Se la entrega al agente.
+//   3. Guarda pregunta y respuesta en la tabla "consultas" (origen "consola").
+//   4. Muestra la respuesta y cómo se obtuvo: herramientas usadas, textos de la
+//      ley consultados, tiempo y tokens.
+//
+// Cómo se usa:  npm run preguntar -- me pasé el semáforo en rojo
+//
+// Necesita:  internet y el archivo .env (DATABASE_URL y GEMINI_API_KEY).
+// Modifica:  agrega una fila en "consultas". Gasta cuota de Gemini.
+// Usa:       servidor/agente/agente.ts y servidor/agente/registro.ts
+//
+// Es solo para quien desarrolla: no se publica en el servidor.
+// No escribir datos personales (cédulas, placas, nombres) en las preguntas.
 import { GoogleGenAI } from "@google/genai";
 import { neon } from "@neondatabase/serverless";
-import { preguntar, type Respuesta } from "./agente.ts";
-import { mensajeSeguro, prepararRegistro, registrar } from "./registro.ts";
+import { preguntar, type Respuesta } from "../servidor/agente/agente.ts";
+import { mensajeSeguro, prepararRegistro, registrar } from "../servidor/agente/registro.ts";
 
 const pregunta = process.argv.slice(2).join(" ").trim();
 if (!pregunta) {

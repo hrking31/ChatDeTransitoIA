@@ -10,5 +10,5 @@
     "erasableSyntaxOnly": true,
     "skipLibCheck": true
   },
-  "include": ["ingesta", "agente", "pruebas"]
+  "include": ["ingesta", "servidor", "pruebas"]
 }

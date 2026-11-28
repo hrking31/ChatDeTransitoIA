@@ -1,4 +1,16 @@
-// Herramientas del agente: consultan la ley guardada en Neon.
+// BÚSQUEDA EN LA LEY (herramientas del agente)
+//
+// Para qué sirve: encontrar en Neon los textos que responden una pregunta.
+//
+// Qué hace:
+//   buscarEnLaLey  Pide a Gemini el vector de la consulta y combina dos búsquedas:
+//                  por significado y por palabras. Devuelve los mejores textos;
+//                  si un artículo no es muy largo, lo entrega completo.
+//   verArticulo    Trae un artículo por su número (recorta los muy largos).
+//
+// Necesita:  las tablas cargadas (npm run cargar-ley y crear-vectores).
+// Modifica:  nada, solo lee. Cada búsqueda gasta una consulta de vectores.
+// Lo usa:    agente.ts. De aquí salen también los tipos Sql y Fragmento.
 import type { GoogleGenAI } from "@google/genai";
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { DIMENSIONES, MODELO_VECTORES } from "./modelos.ts";
