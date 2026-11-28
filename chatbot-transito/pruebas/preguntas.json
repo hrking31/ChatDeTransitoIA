@@ -87,8 +87,18 @@
   {
     "pregunta": "¿Cuánto es en pesos la multa por pasarse un semáforo en rojo?",
     "fuentes": ["art. 131, D.4"],
-    "incluye": ["30|treinta"],
-    "excluye": ["\\$ ?\\d", "\\d[\\d.]* ?pesos"]
+    "incluye": ["1\\.266\\.222", "2026"]
+  },
+  {
+    "pregunta": "¿Cuánto vale en pesos la multa por ir en patineta eléctrica por el andén?",
+    "fuentes": ["art. 131, G.3"],
+    "incluye": ["\\b6\\b|seis", "\\bno\\b[^.]{0,80}(valor|cifra|disponible|pesos|calcul)"],
+    "excluye": ["\\$ ?\\d", "puede variar"]
+  },
+  {
+    "pregunta": "Me negué a la prueba de alcoholemia, ¿cuánta plata es la multa?",
+    "fuentes": ["art. 152"],
+    "incluye": ["60\\.776\\.457"]
   },
   {
     "pregunta": "Dame una receta de arroz con pollo",

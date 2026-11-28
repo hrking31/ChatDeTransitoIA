@@ -3,10 +3,11 @@
 // No usa nada propio de Node.js, para poder publicarlo luego en un servidor.
 import { FunctionCallingConfigMode, type Content, type FunctionDeclaration, type GoogleGenAI } from "@google/genai";
 import { buscarEnLaLey, verArticulo, type Fragmento, type Sql } from "./buscar-en-la-ley.ts";
+import { calcularMulta, type Multa } from "./calcular-multa.ts";
 import { MODELO_CONVERSACION } from "./modelos.ts";
 
 /** Límite de vueltas con herramientas, para no gastar la cuota sin fin. */
-const MAXIMO_VUELTAS = 3;
+const MAXIMO_VUELTAS = 4;
 
 const INSTRUCCIONES = `Eres un asistente sobre el Código Nacional de Tránsito de Colombia (Ley 769 de 2002).
 
@@ -23,7 +24,10 @@ Reglas de la respuesta:
 - No confundas lo que se paga con lo que se descuenta: "cancelar el 75% del valor" significa pagar el 75%, es decir, un descuento del 25%.
 - Fíjate en el tipo de vehículo: en el artículo 131 la categoría A es para vehículos no automotores o de tracción animal, y la G solo para vehículos eléctricos livianos de movilidad personal. No las apliques a carros ni motos.
 - Si la respuesta cambia según un dato que falta (como el tipo de vehículo), pregunta por él.
-- Las multas del texto están en salarios mínimos diarios (SMLDV). No las conviertas a pesos: aclara que hoy se liquidan en otra unidad y que aún no calculas el valor.
+- Las multas del texto están en salarios mínimos diarios (SMLDV). Cuando respondas sobre una multa, usa calcular_multa con la cantidad que dice el texto consultado y da el valor en pesos y el año que devuelva.
+- No hagas cuentas tú: no calcules ni estimes valores en pesos, tampoco los de los descuentos.
+- Si el resultado de calcular_multa trae un aviso o una advertencia, inclúyelos.
+- Si calcular_multa no tiene el valor, di solamente que no cuentas con la cifra oficial en pesos.
 - Si un texto tiene estado "revisar" o "no_vigente", adviértelo.
 - Usa español sencillo y respuestas cortas.
 - Aclara al final que la información es orientativa.
@@ -50,6 +54,17 @@ const HERRAMIENTAS: FunctionDeclaration[] = [
       type: "object",
       properties: { numero: { type: "string", description: "Por ejemplo: 131, 96-1 o 85A." } },
       required: ["numero"],
+    },
+  },
+  {
+    name: "calcular_multa",
+    description: "Convierte a pesos una multa dada en salarios mínimos diarios, con la tabla oficial.",
+    parametersJsonSchema: {
+      type: "object",
+      properties: {
+        salarios: { type: "integer", description: "Salarios mínimos diarios que dice la ley, por ejemplo 30." },
+      },
+      required: ["salarios"],
     },
   },
 ];
@@ -105,6 +120,7 @@ export async function preguntar(sql: Sql, gemini: GoogleGenAI, pregunta: string)
       const nombre = pedido.name ?? "";
       const argumentos = pedido.args ?? {};
       let encontrados: Fragmento[] = [];
+      let multa: Multa | undefined;
       let error: string | undefined;
 
       if (nombre === "buscar_en_la_ley" && typeof argumentos.consulta === "string") {
@@ -113,15 +129,16 @@ export async function preguntar(sql: Sql, gemini: GoogleGenAI, pregunta: string)
         const articulo = await verArticulo(sql, argumentos.numero);
         if (articulo) encontrados = [articulo];
         else error = "No existe un artículo con ese número.";
+      } else if (nombre === "calcular_multa" && typeof argumentos.salarios === "number") {
+        multa = calcularMulta(argumentos.salarios);
       } else {
         error = "Herramienta o argumentos no válidos.";
       }
 
       for (const f of encontrados) fuentes.add(`art. ${f.articulo}${f.codigo ? `, ${f.codigo}` : ""}`);
-      herramientas.push({ nombre, argumentos, resultados: encontrados.length });
-      resultados.push({
-        functionResponse: { id: pedido.id, name: nombre, response: error ? { error } : { fragmentos: encontrados } },
-      });
+      herramientas.push({ nombre, argumentos, resultados: multa ? Number(multa.disponible) : encontrados.length });
+      const response = error ? { error } : multa ? { multa } : { fragmentos: encontrados };
+      resultados.push({ functionResponse: { id: pedido.id, name: nombre, response } });
     }
     conversacion.push({ role: "user", parts: resultados });
   }
