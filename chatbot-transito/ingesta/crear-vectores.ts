@@ -4,10 +4,8 @@
 // Uso: npm run crear-vectores
 import { GoogleGenAI } from "@google/genai";
 import { neon } from "@neondatabase/serverless";
+import { DIMENSIONES, MODELO_VECTORES as MODELO } from "../agente/modelos.ts";
 
-const MODELO = "gemini-embedding-2";
-/** Cantidad de números por fragmento; debe coincidir con la columna vector(768). */
-const DIMENSIONES = 768;
 const TAMANO_GRUPO = 20;
 const MAXIMO_ESPERAS = 5;
 const SEGUNDOS_DE_ESPERA = 65;

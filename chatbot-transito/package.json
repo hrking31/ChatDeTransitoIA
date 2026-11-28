@@ -9,6 +9,8 @@
     "buscar": "node --experimental-strip-types --disable-warning=ExperimentalWarning ingesta/buscar.ts",
     "cargar-ley": "node --env-file=.env --experimental-strip-types --disable-warning=ExperimentalWarning ingesta/cargar-ley.ts",
     "crear-vectores": "node --env-file=.env --experimental-strip-types --disable-warning=ExperimentalWarning ingesta/crear-vectores.ts",
+    "preguntar": "node --env-file=.env --experimental-strip-types --disable-warning=ExperimentalWarning agente/preguntar.ts",
+    "evaluar": "node --env-file=.env --experimental-strip-types --disable-warning=ExperimentalWarning pruebas/evaluar.ts",
     "revisar-tipos": "tsc"
   },
   "author": "",
