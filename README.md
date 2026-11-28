@@ -17,6 +17,7 @@ Proyecto iniciado el 11 de septiembre de 2025.
 ## Funciones
 
 - Preguntas en lenguaje natural.
+- Preguntas por voz: se transcriben con Gemini y se revisan antes de enviarlas.
 - Búsqueda híbrida en la ley (por significado y por palabras) mediante *tool calling*.
 - Cálculo en pesos de las multas con la tabla oficial del año.
 - Artículos consultados junto a cada respuesta.
