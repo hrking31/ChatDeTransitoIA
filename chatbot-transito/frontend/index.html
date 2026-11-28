@@ -3,8 +3,7 @@
   PÁGINA PRINCIPAL DE LA PANTALLA
   Para qué sirve: es el primer archivo que abre el navegador. Carga la aplicación
   (src/main.tsx), las letras y los datos para instalarla como aplicación (PWA).
-  El pequeño programa de abajo pone el tema claro u oscuro antes de dibujar, para
-  que no se vea un destello del color equivocado.
+  public/tema-inicial.js pone el tema claro u oscuro antes de dibujar.
 -->
 <html lang="es">
   <head>
@@ -21,17 +20,7 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@500&family=Overpass:wght@400;600;700;800&display=swap"
     />
-    <script>
-      (function () {
-        var guardado;
-        try {
-          guardado = localStorage.getItem("tema");
-        } catch (e) {}
-        var oscuro = guardado ? guardado === "oscuro" : matchMedia("(prefers-color-scheme: dark)").matches;
-        document.documentElement.dataset.tema = oscuro ? "oscuro" : "claro";
-        document.querySelector('meta[name="theme-color"]').content = oscuro ? "#141414" : "#0057A8";
-      })();
-    </script>
+    <script src="/tema-inicial.js"></script>
   </head>
   <body>
     <div id="raiz"></div>

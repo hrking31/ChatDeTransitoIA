@@ -5,7 +5,7 @@
 // Qué hace:  mientras la persona no elija, sigue el ajuste del celular o del
 //            computador. Cuando usa el botón, recuerda su elección en ese
 //            navegador.
-// El tema inicial lo pone index.html antes de dibujar la pantalla.
+// El tema inicial lo pone public/tema-inicial.js antes de dibujar la pantalla.
 // Lo usa:    App.tsx
 import { useEffect, useState } from "react";
 

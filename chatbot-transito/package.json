@@ -13,6 +13,7 @@
     "evaluar": "node --env-file=.env --experimental-strip-types --disable-warning=ExperimentalWarning pruebas/evaluar.ts",
     "probar-servidor": "node --env-file=.env --experimental-strip-types --disable-warning=ExperimentalWarning pruebas/probar-servidor.ts",
     "chat": "npm --prefix frontend run dev",
+    "publicar-chat": "npm --prefix frontend run publicar",
     "revisar-tipos": "tsc",
     "test": "vitest run && npm --prefix frontend test"
   },

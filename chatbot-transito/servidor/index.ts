@@ -37,8 +37,12 @@ export interface Entorno {
   GEMINI_API_KEY: string;
 }
 
-/** Páginas que pueden usar el servidor. Al publicar la pantalla, agregar su dirección. */
-const ORIGENES_PERMITIDOS = new Set(["http://localhost:5173"]);
+/** Páginas que pueden usar el servidor: la publicada en Firebase y la del PC. */
+const ORIGENES_PERMITIDOS = new Set([
+  "https://chat-transito.web.app",
+  "https://chat-transito.firebaseapp.com",
+  "http://localhost:5173",
+]);
 const LARGO_MAXIMO = 500;
 
 /** Las tablas se comprueban una sola vez mientras el servidor siga activo. */

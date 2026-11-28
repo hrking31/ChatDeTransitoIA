@@ -79,11 +79,21 @@ describe("peticiones rechazadas", () => {
     expect(simulado.preguntar).not.toHaveBeenCalled();
   });
 
-  it("contesta la consulta de permiso del navegador", async () => {
-    const respuesta = await enviar({ metodo: "OPTIONS" });
-    expect(respuesta.status).toBe(204);
-    expect(respuesta.headers.get("Access-Control-Allow-Origin")).toBe(ORIGEN);
-  });
+  it.each([ORIGEN, "https://chat-transito.web.app", "https://chat-transito.firebaseapp.com"])(
+    "da permiso a la pantalla de %s",
+    async (origen) => {
+      const respuesta = await enviar({ metodo: "OPTIONS", origen });
+      expect(respuesta.status).toBe(204);
+      expect(respuesta.headers.get("Access-Control-Allow-Origin")).toBe(origen);
+    },
+  );
+
+  it.each(["http://chat-transito.web.app", "https://chat-transito.web.app.otra.example"])(
+    "rechaza la dirección parecida %s",
+    async (origen) => {
+      expect((await enviar({ origen })).status).toBe(403);
+    },
+  );
 });
 
 describe("pregunta aceptada", () => {

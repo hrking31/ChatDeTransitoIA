@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
+    "publicar": "npm run build && firebase deploy --only hosting",
     "revisar-tipos": "tsc",
     "test": "vitest run"
   },

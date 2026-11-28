@@ -9,9 +9,20 @@
 // Solo se activa en la versión publicada (ver src/main.tsx).
 const COPIA = "chat-transito-v1";
 
+// Al instalarse guarda la página y todo lo que ella carga. Sin esto, la primera
+// visita no quedaría completa y sin conexión se vería en blanco.
+async function guardarLoNecesario() {
+  const copia = await caches.open(COPIA);
+  const pagina = await fetch("/", { cache: "reload" });
+  const html = await pagina.clone().text();
+  await copia.put("/", pagina);
+  const archivos = [...html.matchAll(/(?:src|href)="(\/[^"]+)"/g)].map((coincidencia) => coincidencia[1]);
+  await copia.addAll([...new Set(archivos)]);
+}
+
 self.addEventListener("install", (evento) => {
   self.skipWaiting();
-  evento.waitUntil(caches.open(COPIA).then((copia) => copia.addAll(["/", "/icono.svg"])));
+  evento.waitUntil(guardarLoNecesario());
 });
 
 self.addEventListener("activate", (evento) => {
