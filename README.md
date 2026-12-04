@@ -1,3 +1,5 @@
+**Español** · [English](README.en.md)
+
 <p align="center">
   <img src="chatbot-transito/frontend/public/icono.svg" alt="Ícono de un semáforo" width="96">
 </p>
@@ -12,7 +14,13 @@
 
 Asistente conversacional que responde preguntas sobre el Código Nacional de Tránsito de Colombia (Ley 769 de 2002) y muestra los artículos consultados.
 
-Proyecto iniciado el 11 de septiembre de 2025.
+## Capturas
+
+<p align="center">
+  <img src="docs/capturas/pc.png" alt="El chat en un computador, con tema oscuro, respondiendo cuánto vale pasarse un semáforo en rojo" width="68%">
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/capturas/movil.png" alt="El chat en un celular, con tema claro, respondiendo la misma pregunta" width="22%">
+</p>
 
 ## Funciones
 
@@ -43,25 +51,68 @@ Pantalla (Firebase) → Servidor (Cloudflare) → Agente → Neon + Gemini
 
 ## Probar en local
 
+Necesitas [Node.js](https://nodejs.org) 22 (probado con 22.13.1) y Git.
+
 ```bash
-cd chatbot-transito
+git clone https://github.com/hrking31/ChatbotTransito.git
+cd ChatbotTransito/chatbot-transito
 npm install
 npm --prefix frontend install
-npm test         # pruebas automáticas
-npm run chat     # pantalla en http://localhost:5173
+npm run chat      # pantalla en http://localhost:5173
 ```
+
+La pantalla local usa por defecto el servidor publicado, así que cada pregunta cuenta para sus límites de consultas.
+
+## Variables de entorno
+
+Para ver la pantalla no necesitas ninguna. Para preparar los datos o usar el agente desde la consola, crea `chatbot-transito/.env` con tus propias claves:
+
+| Variable | Para qué |
+|---|---|
+| `DATABASE_URL` | Conexión a la base de datos en Neon |
+| `GEMINI_API_KEY` | Clave de la API de Gemini |
+| `VITE_URL_SERVIDOR` | Opcional: dirección de otro servidor para la pantalla (va en `frontend/.env.local`) |
+
+## Uso
+
+En el chat puedes preguntar, por ejemplo:
+
+- ¿Cuánto vale pasarse un semáforo en rojo?
+- Me pusieron un parte, ¿hay descuento?
+- ¿Qué debe tener el equipo de carretera?
+
+Desde la consola, dentro de `chatbot-transito`:
+
+```bash
+npm run buscar -- casco moto                     # busca en la ley, sin internet
+npm run preguntar -- me pasé el semáforo en rojo # pregunta al agente (usa las claves)
+```
+
+## Pruebas
+
+| Comando | Qué revisa | Internet y claves |
+|---|---|---|
+| `npm test` | El código del servidor, los datos y la pantalla | No |
+| `npm run probar-servidor` | El servidor con Neon y Gemini reales | Sí |
+| `npm run evaluar` | La calidad de las respuestas | Sí |
 
 ## Preparar los datos
 
 > **Nota:** la fuente cambió de PDF a la web, para facilitar el trabajo y contar con información más actualizada.
 
 ```bash
-npm run extraer-ley
+npm run extraer-ley     # descarga la ley y crea datos/ley769.json
+npm run cargar-ley      # la guarda en Neon
+npm run crear-vectores  # crea los vectores de búsqueda con Gemini
 ```
 
 El texto de la ley se obtiene de la [Secretaría del Senado](http://www.secretariasenado.gov.co/senado/basedoc/ley_0769_2002.html). Se guarda solo el articulado, sin las notas editoriales de la compilación.
 
 > La información es orientativa y no reemplaza la consulta de la norma oficial. No escribas datos personales en el chat.
+
+## Contribuciones y ayuda
+
+Para reportar un error, pedir ayuda o proponer un cambio, abre primero un [issue](https://github.com/hrking31/ChatbotTransito/issues).
 
 ---
 
