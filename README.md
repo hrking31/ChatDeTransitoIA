@@ -58,7 +58,7 @@ Necesitas [Node.js](https://nodejs.org) 22 (probado con 22.13.1) y Git.
 
 ```bash
 git clone https://github.com/hrking31/ChatbotTransito.git
-cd ChatbotTransito/chatbot-transito
+cd ChatbotTransito
 npm install
 npm --prefix frontend install
 npm run chat      # pantalla en http://localhost:5173
@@ -68,7 +68,7 @@ La pantalla local usa por defecto el servidor publicado, así que cada pregunta 
 
 ## Variables de entorno
 
-Para ver la pantalla no necesitas ninguna. Para preparar los datos o usar el agente desde la consola, crea `chatbot-transito/.env` con tus propias claves:
+Para ver la pantalla no necesitas ninguna. Para preparar los datos o usar el agente desde la consola, crea un archivo `.env` en la carpeta del proyecto con tus propias claves:
 
 | Variable | Para qué |
 |---|---|
@@ -84,7 +84,7 @@ En el chat puedes preguntar, por ejemplo:
 - Me pusieron un parte, ¿hay descuento?
 - ¿Qué debe tener el equipo de carretera?
 
-Desde la consola, dentro de `chatbot-transito`:
+Desde la consola, en la carpeta del proyecto:
 
 ```bash
 npm run buscar -- casco moto                     # busca en la ley, sin internet

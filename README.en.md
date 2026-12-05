@@ -58,7 +58,7 @@ You need [Node.js](https://nodejs.org) 22 (tested with 22.13.1) and Git.
 
 ```bash
 git clone https://github.com/hrking31/ChatbotTransito.git
-cd ChatbotTransito/chatbot-transito
+cd ChatbotTransito
 npm install
 npm --prefix frontend install
 npm run chat      # screen at http://localhost:5173
@@ -68,7 +68,7 @@ By default the local screen uses the published server, so every question counts 
 
 ## Environment variables
 
-You need none to see the screen. To prepare the data or use the agent from the console, create `chatbot-transito/.env` with your own keys:
+You need none to see the screen. To prepare the data or use the agent from the console, create a `.env` file in the project folder with your own keys:
 
 | Variable | Purpose |
 |---|---|
@@ -84,7 +84,7 @@ Questions are asked in Spanish, for example:
 - Me pusieron un parte, ¿hay descuento? *(I got a ticket, is there a discount?)*
 - ¿Qué debe tener el equipo de carretera? *(What must the roadside kit include?)*
 
-From the console, inside `chatbot-transito`:
+From the console, in the project folder:
 
 ```bash
 npm run buscar -- casco moto                     # searches the law, offline
