@@ -1,10 +1,11 @@
 [Español](README.md) · **English**
 
-<p align="center">
-  <img src="chatbot-transito/frontend/public/icono.svg" alt="Traffic light icon" width="96">
-</p>
-
-<h1 align="center">Chat de Tránsito IA</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/logo-oscuro.svg">
+    <img alt="Chat de Tránsito IA" src="docs/logo/logo-claro.svg" width="420">
+  </picture>
+</h1>
 
 <p align="center">Your smart traffic assistant</p>
 
@@ -24,13 +25,15 @@ A conversational assistant that answers questions about Colombia's National Traf
 
 ## Features
 
-- Questions in natural language.
-- Voice questions: transcribed with Gemini and reviewed before sending.
-- Hybrid search over the law (by meaning and by words) through *tool calling*.
-- Fines calculated in Colombian pesos with the official table for the year.
-- Consulted articles shown with each answer.
-- Installable app (PWA), with light and dark themes.
-- Query limits and hiding of personal data.
+<table>
+  <tr><td>💬 <b>Natural language</b></td><td>Ask in your own words.</td></tr>
+  <tr><td>🎙️ <b>Voice questions</b></td><td>Transcribed with Gemini and reviewed before sending.</td></tr>
+  <tr><td>🔎 <b>Hybrid search</b></td><td>Searches the law by meaning and by words, through <i>tool calling</i>.</td></tr>
+  <tr><td>💰 <b>Fine calculation</b></td><td>In Colombian pesos, with the official table for the year.</td></tr>
+  <tr><td>📖 <b>Consulted articles</b></td><td>Shown with each answer.</td></tr>
+  <tr><td>📲 <b>Installable app</b></td><td>PWA with light and dark themes.</td></tr>
+  <tr><td>🔒 <b>Protection</b></td><td>Query limits and hiding of personal data.</td></tr>
+</table>
 
 Coming soon: conversation history.
 
@@ -98,6 +101,9 @@ npm run preguntar -- me pasé el semáforo en rojo # asks the agent (uses the ke
 
 ## Preparing the data
 
+<details>
+<summary><b>See how the law data is prepared</b></summary>
+
 > **Note:** the source changed from a PDF to the web, to make the work easier and to have more up-to-date information.
 
 ```bash
@@ -107,6 +113,8 @@ npm run crear-vectores  # creates the search vectors with Gemini
 ```
 
 The text of the law comes from the [Colombian Senate Secretariat](http://www.secretariasenado.gov.co/senado/basedoc/ley_0769_2002.html). Only the articles are stored, without the compilation's editorial notes.
+
+</details>
 
 > The information is for guidance only and does not replace the official regulation. Do not type personal data in the chat.
 

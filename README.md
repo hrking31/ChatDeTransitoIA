@@ -1,10 +1,11 @@
 **Español** · [English](README.en.md)
 
-<p align="center">
-  <img src="chatbot-transito/frontend/public/icono.svg" alt="Ícono de un semáforo" width="96">
-</p>
-
-<h1 align="center">Chat de Tránsito IA</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/logo-oscuro.svg">
+    <img alt="Chat de Tránsito IA" src="docs/logo/logo-claro.svg" width="420">
+  </picture>
+</h1>
 
 <p align="center">Tu asistente inteligente de tránsito</p>
 
@@ -24,13 +25,15 @@ Asistente conversacional que responde preguntas sobre el Código Nacional de Tr�
 
 ## Funciones
 
-- Preguntas en lenguaje natural.
-- Preguntas por voz: se transcriben con Gemini y se revisan antes de enviarlas.
-- Búsqueda híbrida en la ley (por significado y por palabras) mediante *tool calling*.
-- Cálculo en pesos de las multas con la tabla oficial del año.
-- Artículos consultados junto a cada respuesta.
-- Aplicación instalable (PWA), con tema claro y oscuro.
-- Límite de consultas y ocultamiento de datos personales.
+<table>
+  <tr><td>💬 <b>Lenguaje natural</b></td><td>Preguntas con tus propias palabras.</td></tr>
+  <tr><td>🎙️ <b>Preguntas por voz</b></td><td>Se transcriben con Gemini y se revisan antes de enviarlas.</td></tr>
+  <tr><td>🔎 <b>Búsqueda híbrida</b></td><td>Busca en la ley por significado y por palabras, mediante <i>tool calling</i>.</td></tr>
+  <tr><td>💰 <b>Cálculo de multas</b></td><td>En pesos, con la tabla oficial del año.</td></tr>
+  <tr><td>📖 <b>Artículos consultados</b></td><td>Aparecen junto a cada respuesta.</td></tr>
+  <tr><td>📲 <b>Aplicación instalable</b></td><td>PWA con tema claro y oscuro.</td></tr>
+  <tr><td>🔒 <b>Protección</b></td><td>Límite de consultas y ocultamiento de datos personales.</td></tr>
+</table>
 
 Próximamente: historial de conversaciones.
 
@@ -98,6 +101,9 @@ npm run preguntar -- me pasé el semáforo en rojo # pregunta al agente (usa las
 
 ## Preparar los datos
 
+<details>
+<summary><b>Ver cómo se preparan los datos de la ley</b></summary>
+
 > **Nota:** la fuente cambió de PDF a la web, para facilitar el trabajo y contar con información más actualizada.
 
 ```bash
@@ -107,6 +113,8 @@ npm run crear-vectores  # crea los vectores de búsqueda con Gemini
 ```
 
 El texto de la ley se obtiene de la [Secretaría del Senado](http://www.secretariasenado.gov.co/senado/basedoc/ley_0769_2002.html). Se guarda solo el articulado, sin las notas editoriales de la compilación.
+
+</details>
 
 > La información es orientativa y no reemplaza la consulta de la norma oficial. No escribas datos personales en el chat.
 

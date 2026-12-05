@@ -1,0 +1,23 @@
+<!-- Logo horizontal para fondo claro: el ícono de la aplicación y el nombre. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1337 560">
+  <g transform="translate(20 60) scale(0.859375)">
+    <rect width="512" height="512" rx="96" fill="#0057A8"/>
+    <path d="M172 350 L156 432 L270 372 Z" fill="#ffffff" stroke="#ffffff" stroke-width="12" stroke-linejoin="round"/>
+    <rect x="86" y="82" width="340" height="300" rx="100" fill="#ffffff"/>
+    <g transform="translate(256 232) scale(0.73) translate(-256 -256)">
+      <rect x="160" y="70" width="192" height="372" rx="60" fill="#14161a"/>
+      <circle cx="256" cy="148" r="42" fill="#ff3b4a"/>
+      <circle cx="256" cy="258" r="42" fill="#ffc800"/>
+      <circle cx="256" cy="368" r="42" fill="#00d084"/>
+      <g fill="none" stroke="#7d8797" stroke-width="15" stroke-linecap="round">
+        <path d="M204 140 A52 52 0 0 1 308 140"/>
+        <path d="M204 250 A52 52 0 0 1 308 250"/>
+        <path d="M204 360 A52 52 0 0 1 308 360"/>
+      </g>
+    </g>
+  </g>
+  <g font-family="'Segoe UI', Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="156" font-weight="800">
+    <text x="530" y="258" fill="#14161a" textLength="540" lengthAdjust="spacingAndGlyphs">Chat de</text>
+    <text x="530" y="438" fill="#0057A8" textLength="787" lengthAdjust="spacingAndGlyphs">Tránsito IA</text>
+  </g>
+</svg>
