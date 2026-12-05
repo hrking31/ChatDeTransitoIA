@@ -10,12 +10,13 @@
 //     solo botón: micrófono si está vacío y enviar si hay texto.
 //   - En pantallas anchas, las preguntas de ejemplo van en un costado.
 //
-// Usa:  servidor.ts, Mensajes.tsx, PestanaInstalar.tsx, tema.ts, instalar.ts y
-//       voz.ts
+// Usa:  servidor.ts, Mensajes.tsx, PestanaInstalar.tsx, Logo.tsx, tema.ts,
+//       instalar.ts y voz.ts
 //
 // La conversación se pierde al cerrar la página: el historial es de la etapa 2.
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useInstalacion } from "./instalar.ts";
+import { Logo } from "./Logo.tsx";
 import { Aviso, Esperando, Pregunta, Respuesta } from "./Mensajes.tsx";
 import { PestanaInstalar } from "./PestanaInstalar.tsx";
 import { enviarPregunta, LARGO_MAXIMO, type Resultado } from "./servidor.ts";
@@ -120,7 +121,7 @@ export function App() {
   return (
     <div className="flex h-dvh flex-col bg-fondo text-texto">
       <header className="flex items-center gap-2 border-b border-borde bg-barra px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 text-barra-texto sm:gap-3 sm:px-5">
-        <img src="/icono.svg" alt="" className="size-10 shrink-0" />
+        <Logo className="size-10 shrink-0" />
         <div className="min-w-0 flex-1">
           <h1 className="m-0 truncate text-base leading-tight font-extrabold sm:text-lg">Chat de Tránsito IA</h1>
           {/* La frase puede pasar a dos líneas en celulares angostos, para que no se corte. */}
