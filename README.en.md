@@ -57,8 +57,8 @@ Screen (Firebase) → Server (Cloudflare) → Agent → Neon + Gemini
 You need [Node.js](https://nodejs.org) 22 (tested with 22.13.1) and Git.
 
 ```bash
-git clone https://github.com/hrking31/ChatbotTransito.git
-cd ChatbotTransito
+git clone https://github.com/hrking31/ChatDeTransitoIA.git
+cd ChatDeTransitoIA
 npm install
 npm --prefix frontend install
 npm run chat      # screen at http://localhost:5173
@@ -120,7 +120,7 @@ The text of the law comes from the [Colombian Senate Secretariat](http://www.sec
 
 ## Contributing and help
 
-To report a bug, ask for help or propose a change, please open an [issue](https://github.com/hrking31/ChatbotTransito/issues) first.
+To report a bug, ask for help or propose a change, please open an [issue](https://github.com/hrking31/ChatDeTransitoIA/issues) first.
 
 ---
 
