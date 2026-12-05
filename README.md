@@ -118,9 +118,9 @@ El texto de la ley se obtiene de la [Secretaría del Senado](http://www.secretar
 
 > La información es orientativa y no reemplaza la consulta de la norma oficial. No escribas datos personales en el chat.
 
-## Contribuciones y ayuda
+## Licencia
 
-Para reportar un error, pedir ayuda o proponer un cambio, abre primero un [issue](https://github.com/hrking31/ChatDeTransitoIA/issues).
+El código se publica bajo la licencia [MIT](LICENSE). © 2026 Hernando Rey. El texto de la ley procede de la Secretaría del Senado y no está cubierto por esta licencia.
 
 ---
 

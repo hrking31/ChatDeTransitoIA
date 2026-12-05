@@ -118,9 +118,9 @@ The text of the law comes from the [Colombian Senate Secretariat](http://www.sec
 
 > The information is for guidance only and does not replace the official regulation. Do not type personal data in the chat.
 
-## Contributing and help
+## License
 
-To report a bug, ask for help or propose a change, please open an [issue](https://github.com/hrking31/ChatDeTransitoIA/issues) first.
+The code is released under the [MIT](LICENSE) license. © 2026 Hernando Rey. The text of the law comes from the Colombian Senate Secretariat and is not covered by this license.
 
 ---
 
